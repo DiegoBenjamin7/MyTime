@@ -6,3 +6,5 @@ frontend/dist/
 .DS_Store
 *.log
 .env
+backend/.mvn/
+frontend/.env.local

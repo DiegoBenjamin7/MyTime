@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-const API_URL = 'http://localhost:8081/api';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8081/api';
 
 const mockOverview = {
   profile: {
@@ -294,6 +294,24 @@ function App() {
     setMessage('Progreso registrado correctamente.');
   }
 
+  async function handleDelete(resource, id, demoSetter, successMessage) {
+    if (!backendAvailable) {
+      demoSetter((current) => current.filter((item) => item.id !== id));
+      setMessage(`${successMessage} en modo demo.`);
+      return;
+    }
+
+    const response = await fetch(`${API_URL}/${resource}/${id}`, { method: 'DELETE' });
+
+    if (!response.ok) {
+      setMessage('No fue posible eliminar el registro.');
+      return;
+    }
+
+    await loadData();
+    setMessage(successMessage);
+  }
+
   return (
     <div className="page-shell">
       <header className="hero">
@@ -447,7 +465,16 @@ function App() {
                       <p>{translateDay(block.dayOfWeek)} · {formatClock(block.startTime)} - {formatClock(block.endTime)}</p>
                       <small>{block.location || 'Sin ubicacion'}{block.notes ? ` · ${block.notes}` : ''}</small>
                     </div>
-                    <span className={`category-tag ${block.category.toLowerCase()}`}>{translateCategory(block.category)}</span>
+                    <div className="card-actions">
+                      <span className={`category-tag ${block.category.toLowerCase()}`}>{translateCategory(block.category)}</span>
+                      <button
+                        className="ghost-button danger"
+                        type="button"
+                        onClick={() => handleDelete('time-blocks', block.id, setTimeBlocks, 'Bloque eliminado correctamente.')}
+                      >
+                        Eliminar
+                      </button>
+                    </div>
                   </article>
                 ))}
               </div>
@@ -517,6 +544,15 @@ function App() {
                     </div>
                     <p>{meal.calories} kcal · P {meal.proteinGrams} g · C {meal.carbsGrams} g · G {meal.fatGrams} g</p>
                     <small>{formatDateTime(meal.eatenAt)}{meal.notes ? ` · ${meal.notes}` : ''}</small>
+                    <div className="inline-actions">
+                      <button
+                        className="ghost-button danger"
+                        type="button"
+                        onClick={() => handleDelete('meals', meal.id, setMeals, 'Comida eliminada correctamente.')}
+                      >
+                        Eliminar
+                      </button>
+                    </div>
                   </article>
                 ))}
               </div>
@@ -583,6 +619,15 @@ function App() {
                     <strong>{translateMetric(entry.metricType)}</strong>
                     <p>{entry.value} {entry.unit}</p>
                     <small>{formatDateTime(entry.recordedAt)}{entry.notes ? ` · ${entry.notes}` : ''}</small>
+                    <div className="inline-actions">
+                      <button
+                        className="ghost-button danger"
+                        type="button"
+                        onClick={() => handleDelete('progress', entry.id, setProgressEntries, 'Registro eliminado correctamente.')}
+                      >
+                        Eliminar
+                      </button>
+                    </div>
                   </article>
                 ))}
               </div>

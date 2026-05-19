@@ -139,6 +139,31 @@ public class MyTimeService {
         return mapTimeBlock(timeBlockRepository.save(block));
     }
 
+    public TimeBlockResponse updateTimeBlock(Long id, TimeBlockRequest request) {
+        if (!request.endTime().isAfter(request.startTime())) {
+            throw new IllegalArgumentException("La hora de termino debe ser mayor a la hora de inicio.");
+        }
+
+        TimeBlock block = timeBlockRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("No existe el bloque solicitado."));
+
+        block.setTitle(request.title());
+        block.setCategory(request.category());
+        block.setDayOfWeek(request.dayOfWeek());
+        block.setStartTime(request.startTime());
+        block.setEndTime(request.endTime());
+        block.setLocation(request.location());
+        block.setNotes(request.notes());
+        return mapTimeBlock(timeBlockRepository.save(block));
+    }
+
+    public void deleteTimeBlock(Long id) {
+        if (!timeBlockRepository.existsById(id)) {
+            throw new EntityNotFoundException("No existe el bloque solicitado.");
+        }
+        timeBlockRepository.deleteById(id);
+    }
+
     @Transactional(readOnly = true)
     public List<MealEntryResponse> getMeals() {
         return mealEntryRepository.findAllByOrderByEatenAtDesc().stream().map(this::mapMeal).toList();
@@ -157,6 +182,28 @@ public class MyTimeService {
         return mapMeal(mealEntryRepository.save(meal));
     }
 
+    public MealEntryResponse updateMeal(Long id, MealEntryRequest request) {
+        MealEntry meal = mealEntryRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("No existe la comida solicitada."));
+
+        meal.setFoodName(request.foodName());
+        meal.setMealType(request.mealType());
+        meal.setCalories(request.calories());
+        meal.setProteinGrams(request.proteinGrams());
+        meal.setCarbsGrams(request.carbsGrams());
+        meal.setFatGrams(request.fatGrams());
+        meal.setEatenAt(request.eatenAt());
+        meal.setNotes(request.notes());
+        return mapMeal(mealEntryRepository.save(meal));
+    }
+
+    public void deleteMeal(Long id) {
+        if (!mealEntryRepository.existsById(id)) {
+            throw new EntityNotFoundException("No existe la comida solicitada.");
+        }
+        mealEntryRepository.deleteById(id);
+    }
+
     @Transactional(readOnly = true)
     public List<ProgressEntryResponse> getProgressEntries() {
         return progressEntryRepository.findAllByOrderByRecordedAtDesc().stream().map(this::mapProgress).toList();
@@ -170,6 +217,25 @@ public class MyTimeService {
         entry.setRecordedAt(request.recordedAt());
         entry.setNotes(request.notes());
         return mapProgress(progressEntryRepository.save(entry));
+    }
+
+    public ProgressEntryResponse updateProgressEntry(Long id, ProgressEntryRequest request) {
+        ProgressEntry entry = progressEntryRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("No existe el registro de progreso solicitado."));
+
+        entry.setMetricType(request.metricType());
+        entry.setValue(request.value().setScale(2, RoundingMode.HALF_UP));
+        entry.setUnit(request.unit());
+        entry.setRecordedAt(request.recordedAt());
+        entry.setNotes(request.notes());
+        return mapProgress(progressEntryRepository.save(entry));
+    }
+
+    public void deleteProgressEntry(Long id) {
+        if (!progressEntryRepository.existsById(id)) {
+            throw new EntityNotFoundException("No existe el registro de progreso solicitado.");
+        }
+        progressEntryRepository.deleteById(id);
     }
 
     public void seedData() {

@@ -225,7 +225,8 @@ button {
 }
 
 .tab-button,
-.primary-button {
+.primary-button,
+.ghost-button {
   border: 0;
   padding: 14px 18px;
   border-radius: 18px;
@@ -250,8 +251,21 @@ button {
   box-shadow: 0 18px 42px rgba(29, 78, 137, 0.24);
 }
 
+.ghost-button {
+  background: rgba(17, 32, 59, 0.06);
+  color: var(--night);
+  border: 1px solid var(--line);
+  padding: 10px 14px;
+}
+
+.ghost-button.danger {
+  color: #a13b2f;
+  background: rgba(214, 97, 78, 0.08);
+}
+
 .tab-button:hover,
-.primary-button:hover {
+.primary-button:hover,
+.ghost-button:hover {
   transform: translateY(-2px);
 }
 
@@ -308,6 +322,18 @@ button {
   grid-template-columns: 1fr auto;
   gap: 14px;
   align-items: center;
+}
+
+.card-actions,
+.inline-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.inline-actions {
+  margin-top: 12px;
 }
 
 .timeline-card strong,

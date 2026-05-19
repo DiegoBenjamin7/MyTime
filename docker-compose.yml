@@ -3,13 +3,44 @@ services:
     image: postgres:16
     container_name: mytime-postgres
     environment:
-      POSTGRES_DB: mytime
-      POSTGRES_USER: mytime_user
-      POSTGRES_PASSWORD: mytime_pass
+      POSTGRES_DB: ${POSTGRES_DB:-mytime}
+      POSTGRES_USER: ${POSTGRES_USER:-mytime_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mytime_pass}
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-mytime_user} -d ${POSTGRES_DB:-mytime}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    container_name: mytime-backend
+    environment:
+      DB_URL: ${DB_URL:-jdbc:postgresql://postgres:5432/mytime}
+      DB_USERNAME: ${DB_USERNAME:-mytime_user}
+      DB_PASSWORD: ${DB_PASSWORD:-mytime_pass}
+      SERVER_PORT: ${SERVER_PORT:-8081}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8081:8081"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8081/api}
+    container_name: mytime-frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
 
 volumes:
   postgres_data:
